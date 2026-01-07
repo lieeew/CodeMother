@@ -1,8 +1,15 @@
 spring:
   application:
     name: ing-ai-code-mother
-#配置项目启动的端口号和访问地址前缀
+  # mysql 编写数据库依赖
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/yu_ai_code_mother
+    username: root
+    password: 123456
+
 server:
+  #配置项目启动的端口号和访问地址前缀
   port: 8123
   servlet:
     context-path: /api
