@@ -16,8 +16,8 @@ public class MybatisCodeGenerator {
 
     public static void main(String[] args) {
         // 获取数据源信息
-        ClassPathResource resource = new ClassPathResource("application.yml");
-        Dict dict = YamlUtil.load(resource.readUtf8());
+        // 获取数据源信息
+        Dict dict = YamlUtil.loadByPath("application.yml");
         Map<String, Object> dataSourceConfig = dict.getByPath("spring.datasource");
         if (dataSourceConfig == null) {
             throw new RuntimeException("无法加载数据源配置，请检查 application.yml 文件中的 spring.datasource 配置");
