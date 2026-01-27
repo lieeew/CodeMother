@@ -27,3 +27,10 @@ knife4j:
   enable: true
   setting:
     language: zh_cn
+
+# LangChain4j 配置
+langchain4j:
+  open-ai:
+    api-key: ${OPENAI_API_KEY:sk-1234567890}
+    model: ${OPENAI_MODEL:gpt-3.5-turbo}
+    timeout: ${OPENAI_TIMEOUT:60}s
