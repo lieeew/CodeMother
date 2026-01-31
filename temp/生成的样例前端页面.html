@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>程序员鱼皮工作记录小工具</title>
+    <style>
+        /* 基础样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* 头部样式 */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        /* 主内容区域 */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* 卡片样式 */
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .card-title i {
+            margin-right: 10px;
+            color: #3498db;
+        }
+        
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-success {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        /* 任务列表样式 */
+        .task-list {
+            margin-top: 20px;
+        }
+        
+        .task-item {
+            background-color: #f9f9f9;
+            border-left: 4px solid #3498db;
+            padding: 18px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .task-item:hover {
+            background-color: #f0f7ff;
+        }
+        
+        .task-item.completed {
+            border-left-color: #2ecc71;
+            opacity: 0.8;
+        }
+        
+        .task-item.in-progress {
+            border-left-color: #f39c12;
+        }
+        
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .task-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #2c3e50;
+        }
+        
+        .task-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-todo {
+            background-color: #e0e0e0;
+            color: #7f8c8d;
+        }
+        
+        .status-in-progress {
+            background-color: #fef9e7;
+            color: #f39c12;
+        }
+        
+        .status-completed {
+            background-color: #e8f8f5;
+            color: #27ae60;
+        }
+        
+        .task-time {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-top: 8px;
+        }
+        
+        .task-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .task-actions .btn {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+        
+        /* 统计区域样式 */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .stat-box {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #3498db;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        /* 图表容器 */
+        .chart-container {
+            margin-top: 30px;
+            height: 200px;
+            position: relative;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .chart-bar {
+            position: absolute;
+            bottom: 0;
+            width: 12%;
+            background-color: #3498db;
+            border-radius: 4px 4px 0 0;
+            transition: height 1s ease;
+        }
+        
+        .chart-label {
+            position: absolute;
+            bottom: -25px;
+            width: 100%;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #7f8c8d;
+        }
+        
+        /* 页脚 */
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+        }
+        
+        /* 空状态提示 */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #95a5a6;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        /* 时间追踪器样式 */
+        .time-tracker {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #f0f7ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+        
+        .timer-display {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2c3e50;
+            font-family: monospace;
+        }
+        
+        /* 工具提示 */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+        }
+        
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            width: 200px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.9rem;
+            font-weight: normal;
+        }
+        
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>程序员鱼皮工作记录小工具</h1>
+            <p class="subtitle">记录每日工作，追踪任务进度，提升开发效率</p>
+        </header>
+        
+        <div class="main-content">
+            <!-- 左侧：任务输入和列表 -->
+            <div class="card">
+                <h2 class="card-title">
+                    <span></span> 任务记录
+                </h2>
+                
+                <form id="taskForm">
+                    <div class="form-group">
+                        <label for="taskTitle">任务标题</label>
+                        <input type="text" id="taskTitle" placeholder="例如：完成用户登录模块开发" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="taskDescription">任务描述</label>
+                        <textarea id="taskDescription" placeholder="详细描述任务内容..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="taskCategory">任务分类</label>
+                        <select id="taskCategory">
+                            <option value="前端开发">前端开发</option>
+                            <option value="后端开发">后端开发</option>
+                            <option value="数据库设计">数据库设计</option>
+                            <option value="测试">测试</option>
+                            <option value="文档编写">文档编写</option>
+                            <option value="会议">会议</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-primary">添加任务</button>
+                        <button type="button" id="clearForm" class="btn">清空表单</button>
+                    </div>
+                </form>
+                
+                <div class="task-list" id="taskList">
+                  
+                </div>
+            </div>
+            
+            <!-- 右侧：统计和时间追踪 -->
+            <div class="card">
+                <h2 class="card-title">
+                    <span></span> 统计与追踪
+                </h2>
+                
+                <div class="stats-container">
+                    <div class="stat-box">
+                        <div class="stat-value" id="totalTasks">0</div>
+                        <div class="stat-label">总任务数</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="completedTasks">0</div>
+                        <div class="stat-label">已完成</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="inProgressTasks">0</div>
+                        <div class="stat-label">进行中</div>
+                    </div>
+                </div>
+                
+                <div class="time-tracker">
+                    <div>
+                        <div>当前任务时间</div>
+                        <div class="timer-display" id="currentTimer">00:00:00</div>
+                    </div>
+                    <div>
+                        <button class="btn btn-success" id="startTimer">开始计时</button>
+                        <button class="btn btn-danger" id="stopTimer">停止计时</button>
+                    </div>
+                </div>
+                
+                <div class="chart-container" id="progressChart">
+                    <!-- 图表将通过JavaScript动态生成 -->
+                </div>
+                
+                <div class="card">
+                    <h2 class="card-title">
+                        <span></span> 今日总结
+                    </h2>
+                    
+                    <div class="form-group">
+                        <label for="dailySummary">工作总结</label>
+                        <textarea id="dailySummary" placeholder="记录今日完成的工作、遇到的问题、明日计划..."></textarea>
+                    </div>
+                    
+                    <button class="btn btn-primary" id="saveSummary">保存总结</button>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>程序员鱼皮工作记录小工具 © 2025 | 记录每一刻的进步</p>
+        </footer>
+    </div>
+
+    <script>
+        // JavaScript 功能实现
+        document.addEventListener('DOMContentLoaded', function() {
+            const taskForm = document.getElementById('taskForm');
+            const taskList = document.getElementById('taskList');
+            const totalTasksEl = document.getElementById('totalTasks');
+            const completedTasksEl = document.getElementById('completedTasks');
+            const inProgressTasksEl = document.getElementById('inProgressTasks');
+            const clearFormBtn = document.getElementById('clearForm');
+            const startTimerBtn = document.getElementById('startTimer');
+            const stopTimerBtn = document.getElementById('stopTimer');
+            const currentTimerEl = document.getElementById('currentTimer');
+            const saveSummaryBtn = document.getElementById('saveSummary');
+
+            let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+            let timerInterval;
+            let startTime;
+            let elapsedTime = 0;
+            let isTimerRunning = false;
+
+            // 初始化页面
+            renderTaskList();
+            updateStats();
+
+            // 添加任务
+            taskForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const title = document.getElementById('taskTitle').value;
+                const description = document.getElementById('taskDescription').value;
+                const category = document.getElementById('taskCategory').value;
+                
+                const newTask = {
+                    id: Date.now(),
+                    title,
+                    description,
+                    category,
+                    status: 'todo', // 默认为待办
+                    createdAt: new Date().toISOString(),
+                    timeSpent: 0 // 时间花费（秒）
+                };
+                
+                tasks.push(newTask);
+                saveTasks();
+                renderTaskList();
+                updateStats();
+                
+                taskForm.reset();
+            });
+
+            // 清空表单
+            clearFormBtn.addEventListener('click', function() {
+                taskForm.reset();
+            });
+
+            // 渲染任务列表
+            function renderTaskList() {
+                if (tasks.length === 0) {
+                    taskList.innerHTML = '<div class="empty-state"><i>📋</i><h3>暂无任务</h3><p>添加第一个任务开始您的工作记录</p></div>';
+                    return;
+                }
+
+                taskList.innerHTML = tasks.map(task => `
+                    <div class="task-item ${task.status === 'completed' ? 'completed' : task.status === 'in-progress' ? 'in-progress' : ''}" data-id="${task.id}">
+                        <div class="task-header">
+                            <div class="task-title">${task.title}</div>
+                            <div class="task-status status-${task.status}">${getStatusText(task.status)}</div>
+                        </div>
+                        <div class="task-description">${task.description}</div>
+                        <div class="task-time">创建于: ${formatDate(task.createdAt)} | 分类: ${task.category}</div>
+                        <div class="task-time">耗时: ${formatTime(task.timeSpent)}</div>
+                        <div class="task-actions">
+                            <button class="btn btn-success" onclick="changeTaskStatus(${task.id}, 'completed')">完成</button>
+                            <button class="btn" onclick="changeTaskStatus(${task.id}, 'in-progress')">进行中</button>
+                            <button class="btn btn-danger" onclick="deleteTask(${task.id})">删除</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // 更改任务状态
+            window.changeTaskStatus = function(taskId, newStatus) {
+                const taskIndex = tasks.findIndex(t => t.id === taskId);
+                if (taskIndex !== -1) {
+                    tasks[taskIndex].status = newStatus;
+                    tasks[taskIndex].updatedAt = new Date().toISOString();
+                    saveTasks();
+                    renderTaskList();
+                    updateStats();
+                }
+            };
+
+            // 删除任务
+            window.deleteTask = function(taskId) {
+                tasks = tasks.filter(t => t.id !== taskId);
+                saveTasks();
+                renderTaskList();
+                updateStats();
+            };
+
+            // 更新统计数据
+            function updateStats() {
+                const total = tasks.length;
+                const completed = tasks.filter(t => t.status === 'completed').length;
+                const inProgress = tasks.filter(t => t.status === 'in-progress').length;
+
+                totalTasksEl.textContent = total;
+                completedTasksEl.textContent = completed;
+                inProgressTasksEl.textContent = inProgress;
+            }
+
+            // 保存任务到本地存储
+            function saveTasks() {
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+            }
+
+            // 格式化日期
+            function formatDate(dateString) {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('zh-CN') + ' ' + date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+            }
+
+            // 格式化时间（秒转时:分:秒）
+            function formatTime(seconds) {
+                const hrs = Math.floor(seconds / 3600);
+                const mins = Math.floor((seconds % 3600) / 60);
+                const secs = seconds % 60;
+                return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }
+
+            // 获取状态文本
+            function getStatusText(status) {
+                const statusMap = {
+                    'todo': '待办',
+                    'in-progress': '进行中',
+                    'completed': '已完成'
+                };
+                return statusMap[status] || status;
+            }
+
+            // 计时器功能
+            startTimerBtn.addEventListener('click', startTimer);
+            stopTimerBtn.addEventListener('click', stopTimer);
+
+            function startTimer() {
+                if (isTimerRunning) return;
+                
+                isTimerRunning = true;
+                startTime = new Date();
+                
+                // 如果有已保存的时间，则从那里开始计算
+                if (elapsedTime > 0) {
+                    startTime.setTime(startTime.getTime() - elapsedTime * 1000);
+                }
+                
+                timerInterval = setInterval(updateTimerDisplay, 1000);
+            }
+
+            function stopTimer() {
+                if (!isTimerRunning) return;
+                
+                isTimerRunning = false;
+                clearInterval(timerInterval);
+                
+                // 将时间添加到当前选中的任务
+                // 这里可以扩展为选择当前正在处理的任务
+                elapsedTime = Math.floor((new Date() - startTime) / 1000);
+                
+                // 更新当前任务的耗时
+                // （这里简化处理，实际应用中可能需要选择特定任务）
+            }
+
+            function updateTimerDisplay() {
+                const currentTime = new Date();
+                elapsedTime = Math.floor((currentTime - startTime) / 1000);
+                currentTimerEl.textContent = formatTime(elapsedTime);
+            }
+
+            // 保存总结
+            saveSummaryBtn.addEventListener('click', function() {
+                const summary = document.getElementById('dailySummary').value;
+                if (summary.trim()) {
+                    alert('工作总结已保存！');
+                    // 这里可以添加保存到本地存储或发送到服务器的逻辑
+                } else {
+                    alert('请输入工作总结内容');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
