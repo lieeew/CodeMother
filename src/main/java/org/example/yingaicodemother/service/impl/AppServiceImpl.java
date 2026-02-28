@@ -50,7 +50,7 @@ public class AppServiceImpl extends ServiceImpl<AppMapper, App>  implements AppS
     }
 
     /**
-     * 添加构建查询对象的方法
+     * 添加构建查询对象的方法 根据传入的查询条件构建一个数据库查询对象（QueryWrapper），用于动态生成 SQL 查询语句。
      * @param appQueryRequest
      * @return
      */

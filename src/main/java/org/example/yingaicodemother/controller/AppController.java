@@ -52,6 +52,7 @@ public class AppController {
      */
     @PostMapping("/add")
     public BaseResponse<Long> addApp(@RequestBody AppAddRequest appAddRequest, HttpServletRequest request) {
+        //判断创建应用的请求是否为空！
         ThrowUtils.throwIf(appAddRequest == null, ErrorCode.PARAMS_ERROR);
         // 参数校验
         String initPrompt = appAddRequest.getInitPrompt();
@@ -163,6 +164,7 @@ public class AppController {
         //TODO 下面这行代码page没有相应的函数定义啊？ 答：page 方法来源：1、AppServiceImpl 继承了 ServiceImpl<AppMapper, App>。2、ServiceImpl 是 MyBatis-Flex 提供的基础服务实现类。3、这个基类已经内置了 page 方法，所以你不需要手动定义
         Page<App> appPage = appService.page(Page.of(pageNum, pageSize), queryWrapper);
         // 数据封装
+        //1、创建一个新的分页对象 appVOPage，用于存储转换后的 VO（View Object）数据。
         Page<AppVO> appVOPage = new Page<>(pageNum, pageSize, appPage.getTotalRow());
         List<AppVO> appVOList = appService.getAppVOList(appPage.getRecords());
         appVOPage.setRecords(appVOList);
@@ -187,8 +189,8 @@ public class AppController {
         // 分页查询
         Page<App> appPage = appService.page(Page.of(pageNum, pageSize), queryWrapper);
         // 数据封装
-        Page<AppVO> appVOPage = new Page<>(pageNum, pageSize, appPage.getTotalRow());
-        List<AppVO> appVOList = appService.getAppVOList(appPage.getRecords());
+        Page<AppVO> appVOPage = new Page<>(pageNum, pageSize, appPage.getTotalRow());//初始化一个新的分页对象
+        List<AppVO> appVOList = appService.getAppVOList(appPage.getRecords());//将原始数据转换为适合前端展示的VO数据
         appVOPage.setRecords(appVOList);
         return ResultUtils.success(appVOPage);
     }

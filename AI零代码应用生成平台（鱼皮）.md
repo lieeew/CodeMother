@@ -75,3 +75,81 @@ public static <T> BaseResponse<T>success(T data){
 答：使相应的对象能够被转换为字节流进行传输或存储.
 
 ## 怎么快捷建立测试端口？
+
+
+
+用户功能的开发的关键
+
+用户登陆功能的开发：
+
+1、数据模型
+
+```java
+@Data
+public class UserLoginRequest implements Serializable {
+    private static final long serialVersionUID = 3191241716373120793L;
+    /**
+     * 账号
+     */
+    private String userAccount;
+    /**
+     * 密码
+     */
+    private String userPassword;
+}
+
+```
+
+2、数据脱敏
+
+当将用户信息返回给前端的时候一定要进行数据脱敏，对此要给用户创建一个相应的vo类。
+
+```java
+@Data
+public class LoginUserVO implements Serializable {
+
+    /**
+     * 用户 id
+     */
+    private Long id;
+
+    /**
+     * 账号
+     */
+    private String userAccount;
+
+    /**
+     * 用户昵称
+     */
+    private String userName;
+
+    /**
+     * 用户头像
+     */
+    private String userAvatar;
+
+    /**
+     * 用户简介
+     */
+    private String userProfile;
+
+    /**
+     * 用户角色：user/admin
+     */
+    private String userRole;
+
+    /**
+     * 创建时间
+     */
+    private LocalDateTime createTime;
+
+    /**
+     * 更新时间
+     */
+    private LocalDateTime updateTime;
+
+    private static final long serialVersionUID = 1L;
+}
+
+```
+
