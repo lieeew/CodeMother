@@ -3,8 +3,10 @@ package org.example.yingaicodemother.service;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.service.IService;
 import org.example.yingaicodemother.entity.App;
+import org.example.yingaicodemother.entity.User;
 import org.example.yingaicodemother.model.entity.dto.app.AppQueryRequest;
 import org.example.yingaicodemother.model.entity.vo.AppVO;
+import reactor.core.publisher.Flux;
 
 import java.util.List;
 
@@ -19,4 +21,6 @@ public interface AppService extends IService<App> {
     QueryWrapper getQueryWrapper(AppQueryRequest appQueryRequest);
 
     List<AppVO> getAppVOList(List<App> appList);
+
+    Flux<String> chatToGenCode(Long appId, String message, User loginUser);
 }

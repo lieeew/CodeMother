@@ -70,13 +70,13 @@ public static <T> BaseResponse<T>success(T data){
 2. 模板方法模式：在抽象父类中定义操作的标准流程，将一些具体实现步骤交给子类，使得子类可以在不改变流程的情况下重新定义某些特定步骤。
 3. 执行器模式：在使用工厂模式的背景下，由于每种生成模式的参数和返回值不同，很难通过对工厂模式创建出来的对象进行统一的调用。对于方法参数不同的策略模式和模板方法模式，建议使用执行器模式来进一步进行调用。
 
-## 为什么实体类喜欢继承Serializable 接口？
+## 为什么实体类喜欢继承Serializable 接口？且相应的下面存在一个名为serialVersionUID的变量？
 
-答：使相应的对象能够被转换为字节流进行传输或存储.
+第一个问题：使相应的对象能够被转换为字节流进行传输或存储。
+
+第二个问题：serialVersionUID 是一个 long 类型的静态常量，用于标识类的序列化版本。
 
 ## 怎么快捷建立测试端口？
-
-
 
 用户功能的开发的关键
 
@@ -152,4 +152,25 @@ public class LoginUserVO implements Serializable {
 }
 
 ```
+
+
+
+## MySQL相关的笔记：
+
+1、在建表语句中的"primary key"是什么意思？
+
+```mysql
+CREATE TABLE 表名 (
+    id    bigint auto_increment comment 'id' primary key,
+    其他字段...
+);
+```
+
+- **`primary key`**：设置为主键，唯一标识每一条记录
+
+## 用户模块相关笔记：
+
+
+
+## 如何使用Knife4j来对接口进行测试
 
