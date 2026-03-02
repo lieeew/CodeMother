@@ -19,10 +19,7 @@ import org.example.yingaicodemother.entity.User;
 import org.example.yingaicodemother.exception.BusinessException;
 import org.example.yingaicodemother.exception.ErrorCode;
 import org.example.yingaicodemother.exception.ThrowUtils;
-import org.example.yingaicodemother.model.entity.dto.app.AppAddRequest;
-import org.example.yingaicodemother.model.entity.dto.app.AppAdminUpdateRequest;
-import org.example.yingaicodemother.model.entity.dto.app.AppQueryRequest;
-import org.example.yingaicodemother.model.entity.dto.app.AppUpdateRequest;
+import org.example.yingaicodemother.model.entity.dto.app.*;
 import org.example.yingaicodemother.model.entity.vo.AppVO;
 import org.example.yingaicodemother.service.AppService;
 import org.example.yingaicodemother.service.UserService;
@@ -308,6 +305,24 @@ public class AppController {
                                 .data("")
                                 .build()
                 ));
+    }
+    /**
+     * 应用部署
+     *
+     * @param appDeployRequest 部署请求
+     * @param request          请求
+     * @return 部署 URL
+     */
+    @PostMapping("/deploy")
+    public BaseResponse<String> deployApp(@RequestBody AppDeployRequest appDeployRequest, HttpServletRequest request) {
+        ThrowUtils.throwIf(appDeployRequest == null, ErrorCode.PARAMS_ERROR);
+        Long appId = appDeployRequest.getAppId();
+        ThrowUtils.throwIf(appId == null || appId <= 0, ErrorCode.PARAMS_ERROR, "应用 ID 不能为空");
+        // 获取当前登录用户
+        User loginUser = userService.getLoginUser(request);
+        // 调用服务部署应用
+        String deployUrl = appService.deployApp(appId, loginUser);
+        return ResultUtils.success(deployUrl);
     }
 
 }
