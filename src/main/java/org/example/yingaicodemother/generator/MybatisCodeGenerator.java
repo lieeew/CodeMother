@@ -12,10 +12,9 @@ import java.util.Map;
 public class MybatisCodeGenerator {
 
     // 需要生成的表名
-    private static final String[] TABLE_NAMES = {"app"};
+    private static final String[] TABLE_NAMES = {"chat_history"};
 
     public static void main(String[] args) {
-        // 获取数据源信息
         // 获取数据源信息
         Dict dict = YamlUtil.loadByPath("application.yml");
         Map<String, Object> dataSourceConfig = dict.getByPath("spring.datasource");
@@ -59,7 +58,6 @@ public class MybatisCodeGenerator {
         // 设置生成 entity 并启用 Lombok
         globalConfig.enableEntity()
                 .setWithLombok(true)
-                //TODO 不知道使用JDK17是否可行（待验证）
                 .setJdkVersion(17);
 
         // 设置生成 mapper

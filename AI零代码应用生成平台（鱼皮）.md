@@ -70,7 +70,20 @@ public static <T> BaseResponse<T>success(T data){
 2. 模板方法模式：在抽象父类中定义操作的标准流程，将一些具体实现步骤交给子类，使得子类可以在不改变流程的情况下重新定义某些特定步骤。
 3. 执行器模式：在使用工厂模式的背景下，由于每种生成模式的参数和返回值不同，很难通过对工厂模式创建出来的对象进行统一的调用。对于方法参数不同的策略模式和模板方法模式，建议使用执行器模式来进一步进行调用。
 
-## 为什么实体类喜欢继承Serializable 接口？且相应的下面存在一个名为serialVersionUID的变量？
+## 为什么实体类喜欢实现Serializable 接口？且相应的下面存在一个名为serialVersionUID的变量？
+
+```java
+@Data
+public class AppAddRequest implements Serializable {
+    /**
+     * 应用初始化的 prompt
+     */
+    private String initPrompt;
+
+    private static final long serialVersionUID = 1L;
+}
+
+```
 
 第一个问题：使相应的对象能够被转换为字节流进行传输或存储。
 
@@ -173,4 +186,47 @@ CREATE TABLE 表名 (
 
 
 ## 如何将生成的网页文件部署到WEB服务器上
+
+
+
+
+
+
+
+## 在启动项目的时候遇到循环依赖的情况
+
+```
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+The dependencies of some of the beans in the application context form a cycle:
+
+   appController (field private org.example.yingaicodemother.service.AppService org.example.yingaicodemother.controller.AppController.appService)
+┌─────┐
+|  appServiceImpl
+↑     ↓
+|  chatHistoryServiceImpl
+└─────┘
+
+
+Action:
+
+Relying upon circular references is discouraged and they are prohibited by default. Update your application to remove the dependency cycle between beans. As a last resort, it may be possible to break the cycle automatically by setting spring.main.allow-circular-references to true.
+
+
+Process finished with exit code 1
+```
+
+### 解决方法
+
+可以使用@Lazy 注解解决。比如在 ChatHistoryServiceImpl引入AppService 时添加注解：
+
+```
+@Resource
+@Lazy
+private AppService appService;
+```
 
