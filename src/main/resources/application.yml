@@ -9,6 +9,13 @@ spring:
     password: 123456
   profiles:
     active: local
+  # redis
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:
+      ttl: 3600
 
 server:
   #配置项目启动的端口号和访问地址前缀
@@ -34,3 +41,5 @@ langchain4j:
     api-key: ${OPENAI_API_KEY:sk-1234567890}
     model: ${OPENAI_MODEL:gpt-3.5-turbo}
     timeout: ${OPENAI_TIMEOUT:60}s
+
+

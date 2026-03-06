@@ -3,6 +3,7 @@ package org.example.yingaicodemother.core;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.example.yingaicodemother.ai.AiCodeGeneratorService;
+import org.example.yingaicodemother.ai.AiCodeGeneratorServiceFactory;
 import org.example.yingaicodemother.ai.model.HtmlCodeResult;
 import org.example.yingaicodemother.ai.model.MultiFileCodeResult;
 import org.example.yingaicodemother.ai.model.enums.CodeGenTypeEnum;
@@ -26,6 +27,8 @@ public class AiCodeGeneratorFacade {
     @Resource
     private AiCodeGeneratorService aiCodeGeneratorService;
 
+    @Resource
+    private AiCodeGeneratorServiceFactory aiCodeGeneratorServiceFactory;
     /**
      * 统一入口：根据类型生成并保存代码（使用 appId）
      *
@@ -37,6 +40,8 @@ public class AiCodeGeneratorFacade {
         if (codeGenTypeEnum == null) {
             throw new BusinessException(ErrorCode.SYSTEM_ERROR, "生成类型为空");
         }
+        // 根据 appId 获取对应的 AI 服务实例
+        AiCodeGeneratorService aiCodeGeneratorService = aiCodeGeneratorServiceFactory.getAiCodeGeneratorService(appId);
         return switch (codeGenTypeEnum) {
             case HTML -> {
                 HtmlCodeResult result = aiCodeGeneratorService.generateHtmlCode(userMessage);

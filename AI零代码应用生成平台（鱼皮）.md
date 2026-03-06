@@ -58,17 +58,62 @@ public static <T> BaseResponse<T>success(T data){
 4. 依赖注入：允许在测试类中使用 @Resource 或 @Autowired 注解注入需要测试的Bean，如代码中注入了 aiCodeGeneratorService。
 5. 测试真实场景：可以在测试中访问真实的配置属性、数据库连接和其他外部资源（除非特别配置为模拟），从而更准确地测试应用程序的行为。
 
-## 门面模式（就好像一个酒店前台）
+## 介绍一些开发时常用的模式
 
-他那里汇总了很多业务。
+##### 1、策略模式
+
+将每个算法封装起来，并让它们可以相互替换，使得算法的变化不会影响算法的代码，让项目更好维护和扩展。
+
+```mermaid
+flowchart TD
+    A[客户端<br/>Client] --> B[策略接口<br/>CodeParser&lt;T&gt;]
+    B --> C[HTML解析策略<br/>HtmlCodeParser]
+    B --> D[多文件解析策略<br/>MultiFileCodeParser]
+    C --> E[返回HtmlCodeResult]
+    D --> F[返回MultiFileCodeResult]
+    
+    style A fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    style B fill:#e8f5e9,stroke:#388e3c,stroke-width:2px
+    style C fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    style D fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    style E fill:#fce4ec,stroke:#c2185b,stroke-width:2px
+    style F fill:#fce4ec,stroke:#c2185b,stroke-width:2px
+```
+
+这是一个典型的**策略模式**实现：
+
+1. **开闭原则**：新增解析策略时无需修改现有代码
+2. **依赖倒置**：客户端依赖抽象接口，而非具体实现
+3. **单一职责**：每种解析策略只负责一种解析逻辑
 
 
 
-## 几种代码的开发模式：
+##### 2、模板方法模式
 
-1. 策略模式：对HTML解析策略和多文件解析策略分别对同一接口进行不同的实现。
-2. 模板方法模式：在抽象父类中定义操作的标准流程，将一些具体实现步骤交给子类，使得子类可以在不改变流程的情况下重新定义某些特定步骤。
-3. 执行器模式：在使用工厂模式的背景下，由于每种生成模式的参数和返回值不同，很难通过对工厂模式创建出来的对象进行统一的调用。对于方法参数不同的策略模式和模板方法模式，建议使用执行器模式来进一步进行调用。
+在抽象父类中定义了操作的标准流程，将一些具体的实现步骤交给子类，使得子类可以在不改变流程的情况下重新定义某些特定步骤。
+
+```mermaid
+flowchart TD
+    A[抽象模板类<br/>CodeFileSaverTemplate&lt;T&gt;] --> B[模板方法<br/>saveCode&#40;&#41;]
+    A --> C[HTML保存器<br/>HtmlCodeFileSaverTemplate]
+    A --> D[多文件保存器<br/>MultiFileCodeFileSaverTemplate]
+    
+    B --> E[saveFiles&#40;&#41; - 抽象方法]
+    C --> F[实现saveFiles&#40;&#41;<br/>保存index.html]
+    D --> G[实现saveFiles&#40;&#41;<br/>保存html+css+js]
+    
+    style A fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    style B fill:#e8f5e9,stroke:#388e3c,stroke-width:2px
+    style C fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    style D fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    style E fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    style F fill:#fce4ec,stroke:#c2185b,stroke-width:2px
+    style G fill:#fce4ec,stroke:#c2185b,stroke-width:2px
+```
+
+
+
+
 
 ## 为什么实体类喜欢实现Serializable 接口？且相应的下面存在一个名为serialVersionUID的变量？
 
@@ -230,3 +275,18 @@ Process finished with exit code 1
 private AppService appService;
 ```
 
+## Redis和caffine的区别？
+
+Caffeine和Redis在Java开发中都是常用的缓存技术，但它们的定位和使用场景有本质区别。简单来说，**Caffeine是一个运行在应用内部的本地缓存，而Redis是一个独立于应用运行的分布式缓存中间件**。
+
+### 🚀 实际应用：如何选择与结合？
+
+在实际项目中，它们并不是非此即彼的竞争关系，而常常是**协同工作的伙伴**。
+
+一个经典的**多级缓存**架构是这样的：
+
+1. **一级缓存 (L1)**：使用 **Caffeine**。当请求到来，应用会**最优先**查询Caffeine。如果能找到数据，就直接返回，这个过程速度最快，没有网络开销。
+2. **二级缓存 (L2)**：使用 **Redis**。如果Caffeine中没有数据（缓存未命中），再去查询Redis。因为Redis是共享的，所以能找到其他应用节点或之前缓存的数据。
+3. **最终数据源**：如果Redis中也没有，最后才去查询数据库，并将查询结果回填到Redis和Caffeine中，以便下次快速访问。
+
+这个组合拳的好处是：**既能利用Caffeine的极致速度挡住绝大部分请求，又能利用Redis的共享能力保证数据在集群层面的一致性和容量的可扩展性**，同时极大地降低了对后端数据库的压力。
