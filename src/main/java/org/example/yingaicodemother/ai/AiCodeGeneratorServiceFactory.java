@@ -57,7 +57,23 @@ public class AiCodeGeneratorServiceFactory {
     public AiCodeGeneratorService getAiCodeGeneratorService(long appId) {
         return serviceCache.get(appId, this::createAiCodeGeneratorService);
     }
-
+//    /**
+//     * 根据 appId 获取服务
+//     */
+//    public AiCodeGeneratorService getAiCodeGeneratorService(long appId) {
+//        // 根据 appId 构建独立的对话记忆
+//        MessageWindowChatMemory chatMemory = MessageWindowChatMemory
+//                .builder()
+//                .id(appId)
+//                .chatMemoryStore(redisChatMemoryStore)
+//                .maxMessages(20)
+//                .build();
+//        return AiServices.builder(AiCodeGeneratorService.class)
+//                .chatModel(chatModel)
+//                .streamingChatModel(streamingChatModel)
+//                .chatMemory(chatMemory)
+//                .build();
+//    }
         /**
          * 创建新的 AI 服务实例
          */
@@ -80,7 +96,7 @@ public class AiCodeGeneratorServiceFactory {
     }
 
     /**
-     * 默认提供一个 Bean
+     * 默认提供一个 Bean（用以保证与之前的代码兼容）
      */
     @Bean
     public AiCodeGeneratorService aiCodeGeneratorService() {
